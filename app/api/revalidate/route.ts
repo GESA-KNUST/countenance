@@ -7,6 +7,7 @@ import { getBlogsSafe } from "@/lib/data/blog";
 import { getEventsSafe } from "@/lib/data/event";
 import { blogHref } from "@/lib/data/blog-link";
 import { pingIndexNow } from "@/lib/seo/indexnow";
+import { announcementHref, getAnnouncementList } from "@/lib/data/announcement";
 
 const SECRET = process.env.CONTENTFUL_WEBHOOK_SECRET;
 
@@ -40,7 +41,12 @@ async function changedUrls(type: string | undefined): Promise<string[]> {
     ];
   }
 
-  if (type === "hub" || type === "announcements") return ["/", "/hubs"];
+  if (type === "announcements") {
+    const items = await getAnnouncementList();
+    return ["/", "/hubs", "/announcements", ...items.map(announcementHref)];
+  }
+
+  if (type === "hub") return ["/", "/hubs"];
   if (type === "club") return ["/", "/clubs"];
   if (type === "galleryGroup" || type === "galleryImage") return ["/", "/gallery"];
   if (type === "department") return ["/department"];

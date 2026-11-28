@@ -64,7 +64,7 @@ function assetIdsIn(collection: CollectionSpec, fields: RawFields) {
   const ids: string[] = [];
   for (const field of collection.fields) {
     const value = raw(fields, field.id);
-    if (field.kind === "image") {
+    if (field.kind === "image" || field.kind === "video") {
       const id = (value as { sys?: { id?: string } })?.sys?.id;
       if (id) ids.push(id);
     }
@@ -171,6 +171,7 @@ export async function readEntry(type: string, id: string): Promise<EntryDetail |
         break;
       }
       case "image":
+      case "video":
         values[field.id] = (value as { sys?: { id?: string } })?.sys?.id ?? "";
         break;
       case "images":
@@ -432,6 +433,7 @@ function toContentful(field: FieldSpec, value: FieldValue, existing: unknown) {
       return markdown.trim() === "" ? undefined : markdownToDocument(markdown);
     }
     case "image":
+    case "video":
       return typeof value === "string" && value ? assetLink(value) : undefined;
     case "images":
       return Array.isArray(value) && value.length > 0 ? value.map(assetLink) : undefined;

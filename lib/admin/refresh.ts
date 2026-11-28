@@ -8,7 +8,7 @@ const PATHS_BY_TYPE: Record<string, string[]> = {
   galleryGroup: ["/", "/gallery"],
   galleryImage: ["/gallery"],
   hub: ["/", "/hubs"],
-  announcements: ["/hubs"],
+  announcements: ["/", "/hubs", "/announcements"],
   executive: ["/executives"],
   club: ["/", "/clubs"],
   department: ["/department", "/departments"],
