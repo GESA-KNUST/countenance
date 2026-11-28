@@ -17,6 +17,7 @@ export interface Announcement {
   dueDate: string;
   title: string;
   _id: string;
+  slug?: string | null;
 }
 
 interface HubCollection {
@@ -51,6 +52,7 @@ const GET_ANNOUNCEMENTS = gql`
         dueDate
         title
         _id
+        slug
       }
     }
   }

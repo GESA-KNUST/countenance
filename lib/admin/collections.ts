@@ -1,5 +1,5 @@
 import { cache } from "react";
-import { CLUB_TYPES, OPPORTUNITY_TYPES } from "../data/taxonomy";
+import { ANNOUNCEMENT_CATEGORIES, CLUB_TYPES, OPPORTUNITY_TYPES } from "../data/taxonomy";
 import { generatedCollections } from "./content-model";
 
 export type FieldKind =
@@ -15,6 +15,8 @@ export type FieldKind =
   | "number"
   | "image"
   | "images"
+  | "video"
+  | "videoLink"
   | "entryRef"
   | "entryRefs"
   | "stringList"
@@ -241,13 +243,49 @@ export const COLLECTIONS: CollectionSpec[] = [
     type: "announcements",
     label: "Announcements",
     singular: "announcement",
-    hint: "Notices shown across the site",
+    hint: "Notices on the front page, with their own pages to share",
     titleField: "title",
+    slugUrl: "gesaknust.com/announcements/",
+    thumbField: "coverImage",
+    sections: [
+      {
+        title: "The basics",
+        intro: "This is what shows on the front page, right under the personality of the week.",
+        fields: ["title", "description", "category", "dueDate", "actionLink"],
+      },
+      {
+        title: "Pictures and video",
+        intro: "All optional. Add a cover photo so it stands out. For video, paste a link from YouTube, TikTok, Instagram, Facebook, X, Vimeo or Google Drive, or upload one from your device.",
+        fields: ["coverImage", "videoUrl", "video", "photos"],
+      },
+      {
+        title: "The full story",
+        intro: "Optional. Anything longer than the short message goes here and shows on the announcement's own page.",
+        fields: ["body"],
+      },
+      {
+        title: "Helping people find it",
+        fields: ["slug"],
+      },
+    ],
     fields: [
       { id: "title", label: "Title", kind: "text", required: true },
-      { id: "description", label: "Message", kind: "text", required: true },
-      { id: "dueDate", label: "Show until", kind: "date", required: true },
-      { id: "actionLink", label: "Link", kind: "url" },
+      { id: "description", label: "Short message", kind: "text", required: true, hint: "One or two lines. Shown on the front page and when the link is shared." },
+      {
+        id: "category",
+        label: "Category",
+        kind: "select",
+        options: ANNOUNCEMENT_CATEGORIES,
+        hint: "Urgent ones get a yellow badge.",
+      },
+      { id: "dueDate", label: "Show until", kind: "date", required: true, hint: "It leaves the front page after this day. Its own page stays up and is marked as ended." },
+      { id: "actionLink", label: "Link people should open", kind: "url", hint: "A form, WhatsApp group, shop or website. The button text is picked for you, like \"Join the WhatsApp group\"." },
+      { id: "coverImage", label: "Cover photo", kind: "image" },
+      { id: "videoUrl", label: "Video link", kind: "videoLink", hint: "Paste the link from the app's Share button." },
+      { id: "video", label: "Or upload a video", kind: "video", hint: "MP4, MOV or WebM, up to 300 MB. Used instead of the video link if both are filled in." },
+      { id: "photos", label: "More photos", kind: "images", hint: "Shown as a gallery on its page. People can tap to see them full size." },
+      { id: "body", label: "Full story", kind: "richtext" },
+      { id: "slug", label: "Web address", kind: "text", hint: "Leave this empty and it is made from the title automatically." },
     ],
   },
   {

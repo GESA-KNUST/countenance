@@ -12,6 +12,7 @@ import { getEventsSafe } from '@/lib/data/event';
 import { getClubsSafe } from '@/lib/data/club';
 import { departmentIndex, facultyIndex } from '@/lib/data/org-index';
 import { getPersonalityOfTheWeek, personalitySlug } from '@/lib/data/potw';
+import { announcementHref, getAnnouncementList, isLive } from '@/lib/data/announcement';
 import { teamMembers } from '@/lib/data/team';
 import { blogHref } from '@/lib/data/blog-link';
 import { SITE_URL } from '@/lib/seo/site';
@@ -30,7 +31,7 @@ function publishedAt(executive: Executive) {
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     const baseUrl = SITE_URL;
 
-    const [executives, posts, events, clubs, departments, faculties, personalities] =
+    const [executives, posts, events, clubs, departments, faculties, personalities, announcements] =
         await Promise.all([
             getExecutives(),
             getBlogsSafe(),
@@ -39,6 +40,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
             departmentIndex(),
             facultyIndex(),
             getPersonalityOfTheWeek(),
+            getAnnouncementList(),
         ]);
 
     const currentYear = currentAcademicYear(executives);
@@ -67,6 +69,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
         '/gallery',
         '/executives',
         '/hubs',
+        '/announcements',
         '/team',
         '/department',
         '/faculty',
@@ -133,6 +136,13 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
         priority: 0.5,
     }));
 
+    const announcementRoutes: Entry[] = announcements.map((item) => ({
+        url: `${baseUrl}${announcementHref(item)}`,
+        lastModified: toDate(item.sys.publishedAt) ?? undefined,
+        changeFrequency: 'weekly',
+        priority: isLive(item) ? 0.6 : 0.3,
+    }));
+
     const teamRoutes: Entry[] = teamMembers.map((member) => ({
         url: `${baseUrl}/team/${member.slug}`,
         changeFrequency: 'yearly',
@@ -148,6 +158,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
         ...departmentRoutes,
         ...facultyRoutes,
         ...personalityRoutes,
+        ...announcementRoutes,
         ...teamRoutes,
     ];
 }

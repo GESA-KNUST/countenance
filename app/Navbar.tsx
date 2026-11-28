@@ -6,7 +6,9 @@ import Logo from '../public/images/logo.svg'
 import Link from 'next/link';
 import { siteLink, useSiteBase } from '@/hooks/useSiteBase';
 import { usePathname } from 'next/navigation';
-import { Menu, X, ChevronDown } from 'lucide-react';
+import { Menu, X, ChevronDown, ShoppingBag, ArrowUpRight } from 'lucide-react';
+
+const STORE_URL = 'https://store.gesaknust.com';
 
 const Navbar = () => {
   const siteBase = useSiteBase();
@@ -64,7 +66,7 @@ const Navbar = () => {
       <Link href={siteLink(siteBase, "/")}>
         <Image src={Logo} alt='logo' />
       </Link>
-      <div className='hidden lg:block'>
+      <div className='hidden lg:flex items-center gap-3 xl:gap-4'>
         <ul
           onMouseLeave={() => {
             setPosition((pv) => ({
@@ -143,6 +145,16 @@ const Navbar = () => {
           })}
           <Cursor position={position} />
         </ul>
+        <a
+          href={STORE_URL}
+          className='group inline-flex shrink-0 items-center gap-2 rounded-full bg-[#252638] py-2 pl-2 pr-4 text-xs font-semibold uppercase text-white transition-all hover:-translate-y-0.5 hover:bg-black hover:shadow-lg hover:shadow-[#252638]/20 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary xl:py-2.5 xl:text-base'
+        >
+          <span className='grid h-7 w-7 place-items-center rounded-full bg-primary text-[#252638] transition-transform group-hover:rotate-[-8deg] xl:h-8 xl:w-8'>
+            <ShoppingBag size={16} strokeWidth={2.5} />
+          </span>
+          Store
+          <ArrowUpRight size={16} className='text-primary transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5' />
+        </a>
       </div>
 
       <div className='lg:hidden'>
@@ -230,6 +242,21 @@ const Navbar = () => {
                       </li>
                     ))}
                   </ul>
+
+                  <a
+                    href={STORE_URL}
+                    onClick={() => setIsOpen(false)}
+                    className='group mt-8 flex items-center gap-4 rounded-3xl bg-[#252638] p-4 text-white transition-colors hover:bg-black'
+                  >
+                    <span className='grid h-12 w-12 shrink-0 place-items-center rounded-2xl bg-primary text-[#252638]'>
+                      <ShoppingBag size={22} strokeWidth={2.5} />
+                    </span>
+                    <span className='min-w-0 flex-1'>
+                      <span className='block text-lg font-bold'>GESA Store</span>
+                      <span className='block text-sm text-white/60'>Merch, souvenirs and more</span>
+                    </span>
+                    <ArrowUpRight size={22} className='shrink-0 text-primary transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5' />
+                  </a>
                 </div>
               </div>
             </motion.div>

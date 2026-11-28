@@ -7,6 +7,7 @@ import internship from '@/public/images/internship.svg'
 import scholarship from '@/public/images/scholarship.svg'
 import financialAid from '@/public/images/financial-aid.svg'
 import Image from 'next/image'
+import Link from 'next/link'
 import announcement from '@/public/images/announcement.svg'
 import tips from '@/public/images/tips.svg'
 import correctBullet from '@/public/images/corectBullet.svg'
@@ -164,15 +165,18 @@ const HubsClient = ({ initialHubs, initialAnnouncements }: HubsClientProps) => {
                                     </div>
                                     <div className='flex flex-col gap-2 py-2 max-h-[290px] overflow-y-auto pr-2 scrollbar-visible'>
                                         {announcements?.slice(0,3).map((announcement, index) => (
-                                            <a href={announcement.actionLink} target="_blank" rel="noopener noreferrer" className='flex gap-4 hover:bg-slate-200/20 py-2 rounded-xl transition-all duration-300 shrink-0' key={index}>
+                                            <Link href={`/announcements/${encodeURIComponent(announcement.slug || announcement._id)}`} className='flex gap-4 hover:bg-slate-200/20 py-2 rounded-xl transition-all duration-300 shrink-0' key={index}>
                                                 <div className={`${renderBorderColor(index)} h-16 w-1.5 shrink-0`}></div>
                                                 <div className='flex flex-col gap-2'>
                                                     <p className='font-medium line-clamp-2'>{announcement.title}</p>
                                                     <p className='text-gray-600 text-sm line-clamp-2'>{announcement.description}</p>
                                                 </div>
-                                            </a>
+                                            </Link>
                                         ))}
                                     </div>
+                                    <Link href="/announcements" className='pb-2 text-sm font-semibold text-[#252638] underline decoration-[#FFBE00] decoration-2 underline-offset-4'>
+                                        See all announcements
+                                    </Link>
                                 </div>
                             )
                         }

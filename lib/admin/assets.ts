@@ -22,8 +22,6 @@ export async function uploadAsset(
   fileName: string,
   contentType: string
 ): Promise<UploadedAsset> {
-  const id = assetIdFor(fileName);
-
   const upload = await fetch(`${UPLOAD_BASE}/uploads`, {
     method: "POST",
     headers: {
@@ -37,6 +35,17 @@ export async function uploadAsset(
   }
   const { sys: uploadSys } = await upload.json();
 
+  return publishUpload(uploadSys.id, fileName, contentType);
+}
+
+export async function publishUpload(
+  uploadId: string,
+  fileName: string,
+  contentType: string,
+  waitMs = 15000
+): Promise<UploadedAsset> {
+  const id = assetIdFor(fileName);
+
   const draft = await cma(`/assets/${id}`, {
     method: "PUT",
     body: {
@@ -47,7 +56,7 @@ export async function uploadAsset(
           [LOCALE]: {
             fileName,
             contentType,
-            uploadFrom: { sys: { type: "Link", linkType: "Upload", id: uploadSys.id } },
+            uploadFrom: { sys: { type: "Link", linkType: "Upload", id: uploadId } },
           },
         },
       },
@@ -61,7 +70,7 @@ export async function uploadAsset(
 
   let processed = null;
   let waited = 0;
-  for (let attempt = 0; attempt < 14 && waited < 15000; attempt += 1) {
+  for (let attempt = 0; waited < waitMs; attempt += 1) {
     const pause = attempt < 4 ? 400 : 1500;
     await new Promise((resolve) => setTimeout(resolve, pause));
     waited += pause;
@@ -69,14 +78,14 @@ export async function uploadAsset(
     if (processed?.fields?.file?.[LOCALE]?.url) break;
     processed = null;
   }
-  if (!processed) throw new Error(`Image ${fileName} did not finish processing in time`);
+  if (!processed) throw new Error(`${fileName} did not finish processing in time`);
 
   const published = await cma(`/assets/${id}/published`, {
     method: "PUT",
     version: processed.sys.version,
   });
   if (!published?.sys?.publishedVersion) {
-    throw new Error(`Image ${fileName} uploaded but could not be published`);
+    throw new Error(`${fileName} uploaded but could not be published`);
   }
 
   return { id, url: `https:${processed.fields.file[LOCALE].url}`, fileName };
