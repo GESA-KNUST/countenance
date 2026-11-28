@@ -17,6 +17,15 @@ export const CLUB_TYPES: TaxonomyOption[] = [
   { value: "Academic Societies", label: "Academic Societies" },
 ];
 
+export const ANNOUNCEMENT_CATEGORIES: TaxonomyOption[] = [
+  { value: "General", label: "General" },
+  { value: "Academic", label: "Academic" },
+  { value: "Event", label: "Event" },
+  { value: "Opportunity", label: "Opportunity" },
+  { value: "Sports", label: "Sports" },
+  { value: "Urgent", label: "Urgent" },
+];
+
 export function matchesOpportunityType(stored: string | null | undefined, value: string) {
   return (stored ?? "").trim().toLowerCase() === value.toLowerCase();
 }

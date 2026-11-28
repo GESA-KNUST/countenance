@@ -6,6 +6,8 @@ import StarSpinner from '@/components/ui/StarSpinner';
 import type { CollectionSpec, FieldSection, FieldSpec } from '@/lib/admin/collections';
 import type { EntryDetail, FieldValue, RefOption } from '@/lib/admin/entries';
 import ImagePicker from './ImagePicker';
+import VideoPicker from './VideoPicker';
+import VideoLinkInput from './VideoLinkInput';
 import RichEditor from './RichEditor';
 import LocationPicker from './LocationPicker';
 import { buildSlug } from '@/lib/admin/slug';
@@ -209,6 +211,32 @@ const EntryForm = ({ collection, detail, refOptions }: EntryFormProps) => {
                     }}
                     onBusy={setBusy}
                     onError={setError}
+                />
+            );
+        }
+
+        if (field.kind === 'video') {
+            const id = typeof value === 'string' ? value : '';
+            return (
+                <VideoPicker
+                    value={id}
+                    url={id ? urls[id] : undefined}
+                    onChange={(nextId, nextUrl) => {
+                        if (nextId && nextUrl) setUrls((current) => ({ ...current, [nextId]: nextUrl }));
+                        set(field.id, nextId);
+                    }}
+                    onBusy={setBusy}
+                    onError={setError}
+                />
+            );
+        }
+
+        if (field.kind === 'videoLink') {
+            return (
+                <VideoLinkInput
+                    value={typeof value === 'string' ? value : ''}
+                    onChange={(next) => set(field.id, next)}
+                    className={inputClass}
                 />
             );
         }

@@ -1,4 +1,5 @@
 import Personality from '../components/home/Personality';
+import Announcements from '../components/home/Announcements';
 import ProvostSection from '../components/home/ProvostSection';
 import HeroSection from '../components/home/HeroSection'
 import RecentEvent from '../components/home/RecentEvent';
@@ -9,6 +10,7 @@ import HomeClubsPreview from '../components/home/HomeClubsPreview';
 import Contribute from '@/components/home/Contribute';
 import { getPageHero } from '@/lib/data/page-hero';
 import { getPersonalityOfTheWeek } from '@/lib/data/potw';
+import { getLiveAnnouncements } from '@/lib/data/announcement';
 import { getEventsSafe } from '@/lib/data/event';
 import { getClubsSafe } from '@/lib/data/club';
 import { getHubsSafe } from '@/lib/data/hub';
@@ -21,9 +23,10 @@ export const metadata: Metadata = {
 };
 
 const Home = async () => {
-  const [hero, potw, events, clubs, hubs, galleries, blogs] = await Promise.all([
+  const [hero, potw, announcements, events, clubs, hubs, galleries, blogs] = await Promise.all([
     getPageHero('home'),
     getPersonalityOfTheWeek(),
+    getLiveAnnouncements(),
     getEventsSafe(),
     getClubsSafe(),
     getHubsSafe(),
@@ -44,6 +47,7 @@ const Home = async () => {
         variant="band"
       />
       <Personality initial={potw} />
+      <Announcements items={announcements} />
       <ProvostSection />
       <HistorySection />
       <HomeHubsPreview initialHubs={hubs} />
