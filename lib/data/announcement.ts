@@ -2,6 +2,7 @@ import { gql } from "graphql-request";
 import { CONTENTFUL_REVALIDATE_SECONDS, requestTolerant } from "../contentful-client";
 import { LogError } from "../logger";
 import { isShortVideoLink } from "../video-embed";
+import { getLinkPreview, type LinkPreview } from "../link-preview";
 import type { EmbeddedAsset } from "../richTextOptions";
 
 export interface AnnouncementImage {
@@ -33,6 +34,7 @@ export interface AnnouncementItem {
   coverImage?: AnnouncementImage | null;
   photosCollection?: { items: (AnnouncementImage | null)[] } | null;
   video?: AnnouncementVideoAsset | null;
+  linkPreview?: LinkPreview | null;
   body?: {
     json: unknown;
     links?: { assets?: { block?: EmbeddedAsset[] } };
@@ -119,11 +121,13 @@ async function expandShortLink(link: string) {
 
 async function withExpandedLinks(items: AnnouncementItem[]) {
   return Promise.all(
-    items.map(async (item) =>
-      item.videoUrl && isShortVideoLink(item.videoUrl)
-        ? { ...item, videoUrl: await expandShortLink(item.videoUrl) }
-        : item
-    )
+    items.map(async (item) => {
+      const [videoUrl, linkPreview] = await Promise.all([
+        item.videoUrl && isShortVideoLink(item.videoUrl) ? expandShortLink(item.videoUrl) : item.videoUrl,
+        item.actionLink ? getLinkPreview(item.actionLink) : null,
+      ]);
+      return { ...item, videoUrl, linkPreview };
+    })
   );
 }
 

@@ -280,7 +280,7 @@ export const COLLECTIONS: CollectionSpec[] = [
       },
       { id: "ongoing", label: "No end date", kind: "boolean", hint: "Tick this to keep it on the front page until you take it down yourself. The date below is then ignored." },
       { id: "dueDate", label: "Show until", kind: "date", hint: "It leaves the front page after this day and its page is marked as ended. Leave it empty, or tick No end date, to keep it up." },
-      { id: "actionLink", label: "Link people should open", kind: "url", hint: "A form, WhatsApp group, shop or website. The button text is picked for you, like \"Join the WhatsApp group\"." },
+      { id: "actionLink", label: "Link people should open", kind: "url", hint: "A form, WhatsApp group, shop or website. The button text is picked for you, like \"Join the WhatsApp group\". If you add no cover photo, the link's own preview picture is used." },
       { id: "coverImage", label: "Cover photo", kind: "image" },
       { id: "videoUrl", label: "Video link", kind: "videoLink", hint: "Paste the link from the app's Share button." },
       { id: "video", label: "Or upload a video", kind: "video", hint: "MP4, MOV or WebM, up to 300 MB. Used instead of the video link if both are filled in." },

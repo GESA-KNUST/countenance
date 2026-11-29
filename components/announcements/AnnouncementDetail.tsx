@@ -23,7 +23,10 @@ const AnnouncementDetail = ({ item, more }: AnnouncementDetailProps) => {
     const urgent = isUrgent(item);
     const video = videoOf(item);
     const allPhotos = photosOf(item);
-    const hero = item.coverImage?.url ? item.coverImage : video ? null : allPhotos[0] ?? null;
+    const linkImage = item.linkPreview?.image
+        ? { url: item.linkPreview.image, title: item.linkPreview.title ?? item.title, description: null, width: item.linkPreview.width, height: item.linkPreview.height }
+        : null;
+    const hero = item.coverImage?.url ? item.coverImage : video ? null : allPhotos[0] ?? linkImage;
     const photos = allPhotos.filter((photo) => photo.url !== hero?.url);
     const ends = endsOn(item);
     const tile = dateTile(ends);

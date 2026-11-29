@@ -108,8 +108,8 @@ export function cardMedia(item: AnnouncementItem): CardMedia {
   const alt = item.coverImage?.description || item.coverImage?.title || item.title;
 
   return {
-    image: picture ?? video?.thumbnail ?? null,
-    alt,
+    image: picture ?? video?.thumbnail ?? item.linkPreview?.image ?? null,
+    alt: picture ? alt : item.linkPreview?.title || alt,
     video,
     count: photos.length + (item.coverImage?.url && !photos.some((photo) => photo.url === item.coverImage?.url) ? 1 : 0),
   };
