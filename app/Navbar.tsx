@@ -1,6 +1,7 @@
 'use client'
-import React, { useRef, useState, useEffect } from "react";
+import React, { useRef, useState, useEffect, useSyncExternalStore } from "react";
 import { motion, AnimatePresence } from "framer-motion";
+import { createPortal } from "react-dom";
 import Image from 'next/image';
 import Logo from '../public/images/logo.svg'
 import Link from 'next/link';
@@ -9,6 +10,8 @@ import { usePathname } from 'next/navigation';
 import { Menu, X, ChevronDown, ShoppingBag, ArrowUpRight } from 'lucide-react';
 
 const STORE_URL = 'https://store.gesaknust.com';
+
+const noop = () => () => {};
 
 const Navbar = () => {
   const siteBase = useSiteBase();
@@ -37,19 +40,37 @@ const Navbar = () => {
     return () => document.removeEventListener("mousedown", handleClickOutside);
   }, []);
 
+  const leavingRef = useRef(false);
+  const mounted = useSyncExternalStore(noop, () => true, () => false);
+
   useEffect(() => {
     if (!isOpen) return;
-    const { overflow } = document.body.style;
-    document.body.style.overflow = 'hidden';
+    const { body, documentElement: html } = document;
+    const scrollY = window.scrollY;
+    const saved = { html: html.style.overflow, body: body.style.cssText };
+    leavingRef.current = false;
+    html.style.overflow = 'hidden';
+    body.style.position = 'fixed';
+    body.style.top = `-${scrollY}px`;
+    body.style.left = '0';
+    body.style.right = '0';
+    body.style.width = '100%';
     const onKey = (event: KeyboardEvent) => {
       if (event.key === 'Escape') setIsOpen(false);
     };
     document.addEventListener('keydown', onKey);
     return () => {
-      document.body.style.overflow = overflow;
+      html.style.overflow = saved.html;
+      body.style.cssText = saved.body;
+      if (!leavingRef.current) window.scrollTo({ top: scrollY, behavior: 'instant' });
       document.removeEventListener('keydown', onKey);
     };
   }, [isOpen]);
+
+  const leave = () => {
+    leavingRef.current = true;
+    setIsOpen(false);
+  };
 
   const navItems = [
     { name: 'Home', link: '/' },
@@ -182,6 +203,7 @@ const Navbar = () => {
           <Menu strokeWidth={3} size={30} />
         </button>
 
+        {mounted && createPortal(
         <AnimatePresence>
           {isOpen && (
             <motion.div
@@ -193,10 +215,10 @@ const Navbar = () => {
               role='dialog'
               aria-modal='true'
               aria-label='Menu'
-              className='fixed inset-0 z-[999] flex h-dvh flex-col bg-white will-change-transform'
+              className='fixed inset-0 z-[1000] flex h-dvh flex-col bg-white font-poppins'
             >
               <div className='flex shrink-0 items-center justify-between px-6 py-4'>
-                <Link href={siteLink(siteBase, "/")} onClick={() => setIsOpen(false)}>
+                <Link href={siteLink(siteBase, "/")} onClick={leave}>
                   <Image src={Logo} alt='logo' />
                 </Link>
                 <button
@@ -212,7 +234,7 @@ const Navbar = () => {
                 </button>
               </div>
 
-              <nav className='min-h-0 flex-1 overflow-y-auto overscroll-contain px-6 pb-6 [-webkit-overflow-scrolling:touch]'>
+              <nav className='min-h-0 flex-1 touch-pan-y overflow-y-auto overscroll-contain px-6 pb-6 [-webkit-overflow-scrolling:touch]'>
                 <ul className="flex flex-col gap-2">
                   {navItems.map((nav, i) => (
                     <li key={i} className="flex flex-col">
@@ -246,7 +268,7 @@ const Navbar = () => {
                                       key={si}
                                       href={siteLink(siteBase, sub.link)}
                                       className={`block py-3 px-4 font-semibold text-base transition duration-300 rounded-xl ${currentPath === sub.link ? 'bg-primary text-white' : 'text-gray-600 hover:text-primary'}`}
-                                      onClick={() => setIsOpen(false)}
+                                      onClick={leave}
                                     >
                                       {sub.name}
                                     </Link>
@@ -260,10 +282,10 @@ const Navbar = () => {
                         <Link
                           href={siteLink(siteBase, nav.link!)}
                           className={`block py-3 px-4 font-bold text-lg transition duration-300 rounded-2xl ${(currentPath === nav.link || (currentPath.startsWith('/blog/') && nav.link === '/blog'))
-                            ? 'bg-primary text-white shadow-lg shadow-primary/20'
+                            ? 'bg-primary text-white'
                             : 'text-gray-900 hover:bg-primary/5'
                             }`}
-                          onClick={() => setIsOpen(false)}
+                          onClick={leave}
                         >
                           {nav.name}
                         </Link>
@@ -276,7 +298,7 @@ const Navbar = () => {
               <div className='shrink-0 border-t border-gray-100 bg-white px-6 pt-4 pb-[max(1rem,env(safe-area-inset-bottom))]'>
                 <a
                   href={STORE_URL}
-                  onClick={() => setIsOpen(false)}
+                  onClick={leave}
                   className='group flex items-center gap-4 rounded-3xl bg-[#252638] p-4 text-white transition-colors hover:bg-black'
                 >
                   <span className='grid h-12 w-12 shrink-0 place-items-center rounded-2xl bg-primary text-[#252638]'>
@@ -291,7 +313,9 @@ const Navbar = () => {
               </div>
             </motion.div>
           )}
-        </AnimatePresence>
+        </AnimatePresence>,
+          document.body
+        )}
       </div>
     </div>
   )
