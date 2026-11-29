@@ -11,7 +11,7 @@ interface VideoPickerProps {
 }
 
 const MB = 1024 * 1024;
-const MAX_BYTES = 300 * MB;
+const MAX_BYTES = 4 * MB;
 
 function typeOf(file: File) {
     if (file.type) return file.type;
@@ -22,17 +22,44 @@ function typeOf(file: File) {
     return 'video/mp4';
 }
 
-function stagingName(file: File) {
-    const clean = file.name.replace(/[^a-zA-Z0-9.]+/g, '-').replace(/^-+|-+$/g, '').toLowerCase();
-    return `video-staging/${clean || 'video.mp4'}`;
+function send(file: File, contentType: string, onProgress: (fraction: number) => void, holder: { xhr: XMLHttpRequest | null }) {
+    return new Promise<{ id: string; url: string }>((resolve, reject) => {
+        const form = new FormData();
+        form.append('file', new File([file], file.name, { type: contentType }));
+        const xhr = new XMLHttpRequest();
+        holder.xhr = xhr;
+        xhr.open('POST', '/api/admin/video');
+        xhr.upload.onprogress = (event) => {
+            if (event.lengthComputable) onProgress(event.loaded / event.total);
+        };
+        xhr.onload = () => {
+            holder.xhr = null;
+            let body: { id?: string; url?: string; message?: string } = {};
+            try {
+                body = JSON.parse(xhr.responseText);
+            } catch {}
+            if (xhr.status >= 200 && xhr.status < 300 && body.id && body.url) resolve({ id: body.id, url: body.url });
+            else if (xhr.status === 413) reject(new Error('That video is larger than 4 MB. Paste a video link instead.'));
+            else reject(new Error(body.message ?? 'The video could not be uploaded. Please try again.'));
+        };
+        xhr.onerror = () => {
+            holder.xhr = null;
+            reject(new Error('The connection dropped while uploading. Please try again.'));
+        };
+        xhr.onabort = () => {
+            holder.xhr = null;
+            reject(new DOMException('Cancelled', 'AbortError'));
+        };
+        xhr.send(form);
+    });
 }
 
 const VideoPicker = ({ value, url, onChange, onBusy, onError }: VideoPickerProps) => {
     const [progress, setProgress] = useState<number | null>(null);
     const [stage, setStage] = useState<'idle' | 'sending' | 'saving'>('idle');
-    const controller = useRef<AbortController | null>(null);
+    const holder = useRef<{ xhr: XMLHttpRequest | null }>({ xhr: null });
 
-    const cancel = () => controller.current?.abort();
+    const cancel = () => holder.current.xhr?.abort();
 
     const upload = async (file: File | undefined) => {
         if (!file) return;
@@ -44,43 +71,23 @@ const VideoPicker = ({ value, url, onChange, onBusy, onError }: VideoPickerProps
             return;
         }
         if (file.size > MAX_BYTES) {
-            onError(`"${file.name}" is ${Math.round(file.size / MB)} MB. Videos can be up to ${MAX_BYTES / MB} MB, or paste a video link instead.`);
+            onError(`"${file.name}" is ${(file.size / MB).toFixed(1)} MB. Videos you upload can be up to 4 MB. For longer videos, post it on YouTube, TikTok or Instagram and paste the link above.`);
             return;
         }
 
-        const abort = new AbortController();
-        controller.current = abort;
         try {
             setStage('sending');
             setProgress(0);
             onBusy('Uploading the video...');
-
-            const { upload: sendToStaging } = await import('@vercel/blob/client');
-            const staged = await sendToStaging(stagingName(file), file, {
-                access: 'public',
-                handleUploadUrl: '/api/admin/video/stage',
-                contentType,
-                multipart: file.size > 20 * MB,
-                abortSignal: abort.signal,
-                onUploadProgress: ({ percentage }) => setProgress(percentage / 100),
-            });
-
-            setStage('saving');
-            onBusy('Saving the video. Almost there...');
-            const saved = await fetch('/api/admin/video', {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({ url: staged.url, fileName: file.name, contentType }),
-            });
-            const asset = await saved.json().catch(() => ({}));
-            if (!saved.ok) throw new Error(asset.message ?? 'The video could not be saved.');
-
+            const asset = await send(file, contentType, (fraction) => {
+                setProgress(fraction);
+                if (fraction >= 1) setStage('saving');
+            }, holder.current);
             onChange(asset.id, asset.url);
         } catch (error) {
-            const cancelled = abort.signal.aborted || (error as DOMException)?.name === 'AbortError';
+            const cancelled = (error as DOMException)?.name === 'AbortError';
             onError(cancelled ? '' : error instanceof Error ? error.message : 'The video could not be uploaded.');
         } finally {
-            controller.current = null;
             setStage('idle');
             setProgress(null);
             onBusy('');
@@ -147,7 +154,7 @@ const VideoPicker = ({ value, url, onChange, onBusy, onError }: VideoPickerProps
             </span>
             <span>
                 <span className="block text-sm font-medium">Choose a video from your device</span>
-                <span className="block text-xs text-gray-400">MP4, MOV or WebM, up to 300 MB</span>
+                <span className="block text-xs text-gray-400">MP4, MOV or WebM, up to 4 MB</span>
             </span>
             <input
                 type="file"
