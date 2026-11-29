@@ -49,7 +49,7 @@ export function dateTile(value: string | null | undefined) {
 
 export function deadlineText(item: AnnouncementItem, now = Date.now()) {
   const due = parse(endsOn(item));
-  if (!due) return "Ongoing";
+  if (!due) return "";
   if (!isLive(item, now)) return `Ended ${dayMonth.format(due)}`;
 
   const today = Math.floor(now / DAY);

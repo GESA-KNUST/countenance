@@ -255,7 +255,7 @@ export const COLLECTIONS: CollectionSpec[] = [
       },
       {
         title: "Pictures and video",
-        intro: "All optional. Add a cover photo so it stands out. For video, paste a link from YouTube, TikTok, Instagram, Facebook, X, Vimeo or Google Drive, or upload one from your device.",
+        intro: "All optional. Add a cover photo so it stands out. For video, paste a link from YouTube, TikTok, Instagram, Facebook, X, Vimeo or Google Drive, or upload a short clip from your device.",
         fields: ["coverImage", "videoUrl", "video", "photos"],
       },
       {
@@ -283,7 +283,7 @@ export const COLLECTIONS: CollectionSpec[] = [
       { id: "actionLink", label: "Link people should open", kind: "url", hint: "A form, WhatsApp group, shop or website. The button text is picked for you, like \"Join the WhatsApp group\". If you add no cover photo, the link's own preview picture is used." },
       { id: "coverImage", label: "Cover photo", kind: "image" },
       { id: "videoUrl", label: "Video link", kind: "videoLink", hint: "Paste the link from the app's Share button." },
-      { id: "video", label: "Or upload a video", kind: "video", hint: "MP4, MOV or WebM, up to 300 MB. Used instead of the video link if both are filled in." },
+      { id: "video", label: "Or upload a video", kind: "video", hint: "For short clips only: MP4, MOV or WebM up to 4 MB. For anything longer, paste a link above. Used instead of the video link if both are filled in." },
       { id: "photos", label: "More photos", kind: "images", hint: "Shown as a gallery on its page. People can tap to see them full size." },
       { id: "body", label: "Full story", kind: "richtext" },
       { id: "slug", label: "Web address", kind: "text", hint: "Leave this empty and it is made from the title automatically." },
