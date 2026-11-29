@@ -37,6 +37,20 @@ const Navbar = () => {
     return () => document.removeEventListener("mousedown", handleClickOutside);
   }, []);
 
+  useEffect(() => {
+    if (!isOpen) return;
+    const { overflow } = document.body.style;
+    document.body.style.overflow = 'hidden';
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') setIsOpen(false);
+    };
+    document.addEventListener('keydown', onKey);
+    return () => {
+      document.body.style.overflow = overflow;
+      document.removeEventListener('keydown', onKey);
+    };
+  }, [isOpen]);
+
   const navItems = [
     { name: 'Home', link: '/' },
     {
@@ -152,116 +166,132 @@ const Navbar = () => {
           <span className='grid h-7 w-7 place-items-center rounded-full bg-primary text-[#252638] transition-transform group-hover:rotate-[-8deg] xl:h-8 xl:w-8'>
             <ShoppingBag size={16} strokeWidth={2.5} />
           </span>
-          Store
+          GESA Store
           <ArrowUpRight size={16} className='text-primary transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5' />
         </a>
       </div>
 
       <div className='lg:hidden'>
-        <Menu
-          strokeWidth={3}
-          size={30}
-          className='text-primary cursor-pointer'
-          onClick={() => setIsOpen(prev => !prev)}
-        />
+        <button
+          type='button'
+          aria-label='Open menu'
+          aria-expanded={isOpen}
+          onClick={() => setIsOpen(true)}
+          className='grid place-items-center text-primary cursor-pointer'
+        >
+          <Menu strokeWidth={3} size={30} />
+        </button>
 
-        {isOpen && (
-          <AnimatePresence>
+        <AnimatePresence>
+          {isOpen && (
             <motion.div
-              initial={{ opacity: 0, x: '100%' }}
-              animate={{ opacity: 1, x: 0 }}
-              exit={{ opacity: 0, x: '100%' }}
-              transition={{ type: 'spring', damping: 25, stiffness: 200 }}
-              className='fixed top-0 left-0 h-full w-full z-[999] bg-white'
+              key='mobile-menu'
+              initial={{ x: '100%' }}
+              animate={{ x: 0 }}
+              exit={{ x: '100%' }}
+              transition={{ type: 'tween', ease: [0.32, 0.72, 0, 1], duration: 0.35 }}
+              role='dialog'
+              aria-modal='true'
+              aria-label='Menu'
+              className='fixed inset-0 z-[999] flex h-dvh flex-col bg-white will-change-transform'
             >
-              <div className="px-6 pb-4 flex flex-col relative h-full overflow-y-auto">
-                <div
+              <div className='flex shrink-0 items-center justify-between px-6 py-4'>
+                <Link href={siteLink(siteBase, "/")} onClick={() => setIsOpen(false)}>
+                  <Image src={Logo} alt='logo' />
+                </Link>
+                <button
+                  type='button'
+                  aria-label='Close menu'
                   onClick={() => {
                     setIsOpen(false);
                     setOpenSubmenu(null);
                   }}
-                  className='absolute right-6 top-4 p-2 text-primary hover:bg-primary/10 cursor-pointer rounded-full transition duration-300'
+                  className='p-2 text-primary hover:bg-primary/10 cursor-pointer rounded-full transition duration-300'
                 >
                   <X strokeWidth={3} size={28} />
-                </div>
+                </button>
+              </div>
 
-                <div className="pt-20 pb-10">
-                  <ul className="flex flex-col gap-4">
-                    {navItems.map((nav, i) => (
-                      <li key={i} className="flex flex-col">
-                        {nav.sublinks ? (
-                          <div className="flex flex-col">
-                            <button
-                              onClick={() => setOpenSubmenu(openSubmenu === nav.name ? null : nav.name)}
-                              className={`flex items-center justify-between w-full py-3 px-4 rounded-2xl font-bold text-lg transition-all ${openSubmenu === nav.name ? 'bg-primary/10 text-primary' : 'text-gray-900 hover:bg-gray-50'}`}
-                            >
-                              {nav.name}
-                              <ChevronDown
-                                size={20}
-                                className={`transition-transform duration-300 ${openSubmenu === nav.name ? 'rotate-180' : ''}`}
-                              />
-                            </button>
-
-                            <AnimatePresence>
-                              {openSubmenu === nav.name && (
-                                <motion.div
-                                  initial={{ height: 0, opacity: 0 }}
-                                  animate={{ height: 'auto', opacity: 1 }}
-                                  exit={{ height: 0, opacity: 0 }}
-                                  transition={{ duration: 0.3 }}
-                                  className="overflow-hidden"
-                                >
-                                  <div className="flex flex-col gap-2 mt-2 ml-4 border-l-2 border-primary/20 pl-4 py-2">
-                                    {nav.sublinks.map((sub, si) => (
-                                      <Link
-                                        key={si}
-                                        href={siteLink(siteBase, sub.link)}
-                                        className={`block py-3 px-4 font-semibold text-base transition duration-300 rounded-xl ${currentPath === sub.link ? 'bg-primary text-white' : 'text-gray-600 hover:text-primary'}`}
-                                        onClick={() => setIsOpen(false)}
-                                      >
-                                        {sub.name}
-                                      </Link>
-                                    ))}
-                                  </div>
-                                </motion.div>
-                              )}
-                            </AnimatePresence>
-                          </div>
-                        ) : (
-                          <Link
-                            href={siteLink(siteBase, nav.link!)}
-                            className={`block py-3 px-4 font-bold text-lg transition duration-300 rounded-2xl ${(currentPath === nav.link || (currentPath.startsWith('/blog/') && nav.link === '/blog'))
-                              ? 'bg-primary text-white shadow-lg shadow-primary/20'
-                              : 'text-gray-900 hover:bg-primary/5'
-                              }`}
-                            onClick={() => setIsOpen(false)}
+              <nav className='min-h-0 flex-1 overflow-y-auto overscroll-contain px-6 pb-6 [-webkit-overflow-scrolling:touch]'>
+                <ul className="flex flex-col gap-2">
+                  {navItems.map((nav, i) => (
+                    <li key={i} className="flex flex-col">
+                      {nav.sublinks ? (
+                        <div className="flex flex-col">
+                          <button
+                            type='button'
+                            aria-expanded={openSubmenu === nav.name}
+                            onClick={() => setOpenSubmenu(openSubmenu === nav.name ? null : nav.name)}
+                            className={`flex items-center justify-between w-full py-3 px-4 rounded-2xl font-bold text-lg transition-colors ${openSubmenu === nav.name ? 'bg-primary/10 text-primary' : 'text-gray-900 hover:bg-gray-50'}`}
                           >
                             {nav.name}
-                          </Link>
-                        )}
-                      </li>
-                    ))}
-                  </ul>
+                            <ChevronDown
+                              size={20}
+                              className={`transition-transform duration-300 ${openSubmenu === nav.name ? 'rotate-180' : ''}`}
+                            />
+                          </button>
 
-                  <a
-                    href={STORE_URL}
-                    onClick={() => setIsOpen(false)}
-                    className='group mt-8 flex items-center gap-4 rounded-3xl bg-[#252638] p-4 text-white transition-colors hover:bg-black'
-                  >
-                    <span className='grid h-12 w-12 shrink-0 place-items-center rounded-2xl bg-primary text-[#252638]'>
-                      <ShoppingBag size={22} strokeWidth={2.5} />
-                    </span>
-                    <span className='min-w-0 flex-1'>
-                      <span className='block text-lg font-bold'>GESA Store</span>
-                      <span className='block text-sm text-white/60'>Merch, souvenirs and more</span>
-                    </span>
-                    <ArrowUpRight size={22} className='shrink-0 text-primary transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5' />
-                  </a>
-                </div>
+                          <AnimatePresence initial={false}>
+                            {openSubmenu === nav.name && (
+                              <motion.div
+                                initial={{ height: 0, opacity: 0 }}
+                                animate={{ height: 'auto', opacity: 1 }}
+                                exit={{ height: 0, opacity: 0 }}
+                                transition={{ duration: 0.25, ease: 'easeOut' }}
+                                className="overflow-hidden"
+                              >
+                                <div className="flex flex-col gap-2 mt-2 ml-4 border-l-2 border-primary/20 pl-4 py-2">
+                                  {nav.sublinks.map((sub, si) => (
+                                    <Link
+                                      key={si}
+                                      href={siteLink(siteBase, sub.link)}
+                                      className={`block py-3 px-4 font-semibold text-base transition duration-300 rounded-xl ${currentPath === sub.link ? 'bg-primary text-white' : 'text-gray-600 hover:text-primary'}`}
+                                      onClick={() => setIsOpen(false)}
+                                    >
+                                      {sub.name}
+                                    </Link>
+                                  ))}
+                                </div>
+                              </motion.div>
+                            )}
+                          </AnimatePresence>
+                        </div>
+                      ) : (
+                        <Link
+                          href={siteLink(siteBase, nav.link!)}
+                          className={`block py-3 px-4 font-bold text-lg transition duration-300 rounded-2xl ${(currentPath === nav.link || (currentPath.startsWith('/blog/') && nav.link === '/blog'))
+                            ? 'bg-primary text-white shadow-lg shadow-primary/20'
+                            : 'text-gray-900 hover:bg-primary/5'
+                            }`}
+                          onClick={() => setIsOpen(false)}
+                        >
+                          {nav.name}
+                        </Link>
+                      )}
+                    </li>
+                  ))}
+                </ul>
+              </nav>
+
+              <div className='shrink-0 border-t border-gray-100 bg-white px-6 pt-4 pb-[max(1rem,env(safe-area-inset-bottom))]'>
+                <a
+                  href={STORE_URL}
+                  onClick={() => setIsOpen(false)}
+                  className='group flex items-center gap-4 rounded-3xl bg-[#252638] p-4 text-white transition-colors hover:bg-black'
+                >
+                  <span className='grid h-12 w-12 shrink-0 place-items-center rounded-2xl bg-primary text-[#252638]'>
+                    <ShoppingBag size={22} strokeWidth={2.5} />
+                  </span>
+                  <span className='min-w-0 flex-1'>
+                    <span className='block text-lg font-bold uppercase tracking-wide'>GESA Store</span>
+                    <span className='block text-sm text-white/60'>The students&apos; store</span>
+                  </span>
+                  <ArrowUpRight size={22} className='shrink-0 text-primary transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5' />
+                </a>
               </div>
             </motion.div>
-          </AnimatePresence>
-        )}
+          )}
+        </AnimatePresence>
       </div>
     </div>
   )
