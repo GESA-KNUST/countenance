@@ -84,23 +84,6 @@ const AnnouncementDetail = ({ item, more }: AnnouncementDetailProps) => {
                         {item.title}
                     </h1>
                     <p className="mt-4 max-w-2xl text-base leading-relaxed text-gray-600 sm:mt-5 sm:text-lg md:text-xl">{item.description}</p>
-                    {showAction && live && (
-                        <div className="mt-7 flex w-full flex-col items-center gap-2.5">
-                            <a
-                                href={item.actionLink!}
-                                target="_blank"
-                                rel="noopener noreferrer"
-                                className="group inline-flex w-full items-center justify-center gap-2 rounded-full bg-[#252638] px-7 py-3.5 text-base font-semibold text-white shadow-lg shadow-[#252638]/15 transition-all hover:-translate-y-0.5 hover:bg-black focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#FFBE00] sm:w-auto"
-                            >
-                                {label}
-                                <ArrowUpRight className="h-5 w-5 text-[#FFBE00] transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
-                            </a>
-                            <p suppressHydrationWarning className="text-xs text-gray-400">
-                                {linkHost}
-                                {ends ? ` · open until ${longDate(ends)}` : ''}
-                            </p>
-                        </div>
-                    )}
                     {posted && <p className="mt-6 text-sm text-gray-400">Posted {longDate(posted)}</p>}
                 </header>
 
@@ -147,7 +130,7 @@ const AnnouncementDetail = ({ item, more }: AnnouncementDetailProps) => {
                     )}
 
                     <footer className={`flex flex-col items-center gap-10 text-center ${hasContent ? 'mt-14 border-t border-gray-100 pt-12' : 'mt-2'}`}>
-                        {showAction && live && hasContent && (
+                        {showAction && live && (
                             <a
                                 href={item.actionLink!}
                                 target="_blank"
