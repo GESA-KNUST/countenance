@@ -1,6 +1,6 @@
-import { Images, Play } from 'lucide-react';
+import { Images, Megaphone, Play } from 'lucide-react';
 import { contentfulImage } from '@/lib/contentful-image';
-import type { AnnouncementItem } from '@/lib/data/announcement';
+import { endsOn, type AnnouncementItem } from '@/lib/data/announcement';
 import { cardMedia, dateTile } from './format';
 
 interface CardVisualProps {
@@ -14,7 +14,7 @@ interface CardVisualProps {
 
 const CardVisual = ({ item, aspect, sizes, widths = [320, 480, 640, 960, 1280], compact, eager }: CardVisualProps) => {
     const media = cardMedia(item);
-    const tile = dateTile(item.dueDate);
+    const tile = dateTile(endsOn(item));
 
     let picture: React.ReactNode;
     if (media.image) {
@@ -46,6 +46,11 @@ const CardVisual = ({ item, aspect, sizes, widths = [320, 480, 640, 960, 1280], 
         picture = (
             <div aria-hidden className="absolute inset-0 overflow-hidden bg-[#FFBE00]">
                 <div className="absolute inset-0 opacity-[0.12] [background-image:repeating-linear-gradient(135deg,#252638_0_1px,transparent_1px_14px)]" />
+                {!tile && (
+                    <div className={`absolute ${compact ? 'inset-0 grid place-items-center' : 'left-6 bottom-5'} text-[#252638]`}>
+                        <Megaphone className={compact ? 'h-8 w-8' : 'h-16 w-16 sm:h-20 sm:w-20'} strokeWidth={2.25} />
+                    </div>
+                )}
                 {tile && (
                     <div className={`absolute ${compact ? 'inset-0 grid place-items-center' : 'left-6 bottom-5'} text-[#252638]`}>
                         <div className={compact ? 'text-center leading-none' : 'leading-none'}>

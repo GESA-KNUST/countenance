@@ -24,7 +24,8 @@ export interface AnnouncementItem {
   sys: { id: string; firstPublishedAt?: string | null; publishedAt?: string | null };
   title: string;
   description: string;
-  dueDate: string;
+  dueDate?: string | null;
+  ongoing?: boolean | null;
   actionLink?: string | null;
   slug?: string | null;
   category?: string | null;
@@ -46,6 +47,7 @@ const GET_ANNOUNCEMENT_LIST = gql`
         title
         description
         dueDate
+        ongoing
         actionLink
         slug
         category
@@ -86,8 +88,13 @@ function endOfDay(date: string) {
   return Number.isNaN(stamp) ? null : stamp;
 }
 
-export function isLive(item: Pick<AnnouncementItem, "dueDate">, now = Date.now()) {
-  const end = item.dueDate ? endOfDay(item.dueDate) : null;
+export function endsOn(item: Pick<AnnouncementItem, "dueDate" | "ongoing">) {
+  return item.ongoing ? null : item.dueDate || null;
+}
+
+export function isLive(item: Pick<AnnouncementItem, "dueDate" | "ongoing">, now = Date.now()) {
+  const due = endsOn(item);
+  const end = due ? endOfDay(due) : null;
   return end === null || end >= now;
 }
 

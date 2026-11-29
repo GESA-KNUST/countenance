@@ -36,7 +36,10 @@ const HubsClient = ({ initialHubs, initialAnnouncements }: HubsClientProps) => {
     const announcements = useMemo(() => {
         if (!announcementsData) return [];
         return [...announcementsData]
-            .sort((a, b) => new Date(b.dueDate).getTime() - new Date(a.dueDate).getTime());
+            .sort((a, b) => {
+                const end = (item: typeof a) => (item.ongoing || !item.dueDate ? Number.POSITIVE_INFINITY : Date.parse(item.dueDate));
+                return end(a) === end(b) ? 0 : end(b) - end(a);
+            });
     }, [announcementsData]);
 
 

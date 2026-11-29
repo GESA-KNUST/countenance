@@ -1,5 +1,6 @@
 import {
   announcementHref,
+  endsOn,
   isLive,
   photosOf,
   type AnnouncementItem,
@@ -47,8 +48,8 @@ export function dateTile(value: string | null | undefined) {
 }
 
 export function deadlineText(item: AnnouncementItem, now = Date.now()) {
-  const due = parse(item.dueDate);
-  if (!due) return "";
+  const due = parse(endsOn(item));
+  if (!due) return "Ongoing";
   if (!isLive(item, now)) return `Ended ${dayMonth.format(due)}`;
 
   const today = Math.floor(now / DAY);
@@ -61,7 +62,7 @@ export function deadlineText(item: AnnouncementItem, now = Date.now()) {
 
 export function isUrgent(item: AnnouncementItem, now = Date.now()) {
   if (item.category === "Urgent") return true;
-  const due = parse(item.dueDate);
+  const due = parse(endsOn(item));
   if (!due || !isLive(item, now)) return false;
   return Math.floor(due.getTime() / DAY) - Math.floor(now / DAY) <= 2;
 }

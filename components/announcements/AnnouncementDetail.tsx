@@ -1,7 +1,7 @@
 import Link from 'next/link';
 import { documentToReactComponents } from '@contentful/rich-text-react-renderer';
 import type { Document } from '@contentful/rich-text-types';
-import { ArrowLeft, ArrowUpRight, CalendarClock, Clock } from 'lucide-react';
+import { ArrowLeft, ArrowUpRight, CalendarClock, Clock, Megaphone } from 'lucide-react';
 import Container from '../custom/Container';
 import ShareBar from './ShareBar';
 import VideoStage from './VideoStage';
@@ -9,7 +9,7 @@ import PhotoGallery from './PhotoGallery';
 import AnnouncementCard from './AnnouncementCard';
 import { contentfulImage } from '@/lib/contentful-image';
 import { proseRichTextOptions } from '@/lib/richTextOptions';
-import { isLive, photosOf, type AnnouncementItem } from '@/lib/data/announcement';
+import { endsOn, isLive, photosOf, type AnnouncementItem } from '@/lib/data/announcement';
 import { absoluteUrl } from '@/lib/seo/site';
 import { actionLabel, announcementHref, dateTile, deadlineText, isUrgent, longDate, videoOf } from './format';
 
@@ -25,7 +25,8 @@ const AnnouncementDetail = ({ item, more }: AnnouncementDetailProps) => {
     const allPhotos = photosOf(item);
     const hero = item.coverImage?.url ? item.coverImage : video ? null : allPhotos[0] ?? null;
     const photos = allPhotos.filter((photo) => photo.url !== hero?.url);
-    const tile = dateTile(item.dueDate);
+    const ends = endsOn(item);
+    const tile = dateTile(ends);
     const label = actionLabel(item.actionLink);
     const shareUrl = absoluteUrl(announcementHref(item));
     const posted = item.sys.firstPublishedAt ?? item.sys.publishedAt;
@@ -101,6 +102,11 @@ const AnnouncementDetail = ({ item, more }: AnnouncementDetailProps) => {
                     <aside className="lg:order-last">
                         <div className="rounded-3xl border border-gray-200 p-6 lg:sticky lg:top-28">
                             <div className="flex items-center gap-4">
+                                {!tile && (
+                                    <div className="grid h-16 w-16 shrink-0 place-items-center rounded-2xl bg-[#FFBE00] text-[#252638]">
+                                        <Megaphone className="h-7 w-7" strokeWidth={2.25} />
+                                    </div>
+                                )}
                                 {tile && (
                                     <div className={`grid h-16 w-16 shrink-0 place-items-center rounded-2xl text-center leading-none ${live ? 'bg-[#FFBE00] text-[#252638]' : 'bg-gray-100 text-gray-500'}`}>
                                         <div>
@@ -111,9 +117,9 @@ const AnnouncementDetail = ({ item, more }: AnnouncementDetailProps) => {
                                 )}
                                 <div>
                                     <p className="text-xs font-semibold uppercase tracking-[0.14em] text-gray-400">
-                                        {live ? 'Open until' : 'Closed on'}
+                                        {!ends ? 'Open' : live ? 'Open until' : 'Closed on'}
                                     </p>
-                                    <p className="mt-1 font-semibold text-[#252638]">{longDate(item.dueDate)}</p>
+                                    <p className="mt-1 font-semibold text-[#252638]">{ends ? longDate(ends) : 'No end date'}</p>
                                 </div>
                             </div>
 
