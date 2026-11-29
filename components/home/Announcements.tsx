@@ -52,7 +52,7 @@ const Announcements = ({ items }: { items: AnnouncementItem[] }) => {
                                 <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-primary opacity-70 motion-reduce:animate-none" />
                                 <span className="relative inline-flex h-2 w-2 rounded-full bg-primary" />
                             </span>
-                            {items.length} open now
+                            {items.length} happening now
                         </span>
                         <h2 id="announcements-title" className="font-header text-3xl font-bold text-gray-900 sm:text-4xl md:text-5xl">
                             Announcements
