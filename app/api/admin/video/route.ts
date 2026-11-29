@@ -1,11 +1,12 @@
 import { NextRequest, NextResponse } from "next/server";
+import { del } from "@vercel/blob";
 import { isSignedIn } from "@/lib/admin/session";
 import { isWriteConfigured } from "@/lib/admin/cma";
-import { publishUpload } from "@/lib/admin/assets";
-import { VIDEO_TYPES, isValidTicket, revokeVideoTicket } from "@/lib/admin/video-upload";
+import { publishRemoteFile } from "@/lib/admin/assets";
+import { VIDEO_TYPES, isStagedVideoUrl } from "@/lib/admin/video-upload";
 import { LogError } from "@/lib/logger";
 
-export const maxDuration = 60;
+export const maxDuration = 300;
 
 export async function POST(request: NextRequest) {
   if (!(await isSignedIn())) {
@@ -16,27 +17,24 @@ export async function POST(request: NextRequest) {
   }
 
   const body = (await request.json().catch(() => ({}))) as {
-    ticket?: unknown;
-    uploadId?: unknown;
+    url?: unknown;
     fileName?: unknown;
     contentType?: unknown;
   };
 
-  if (!isValidTicket(body.ticket)) {
-    return NextResponse.json({ message: "That upload has expired. Please try again." }, { status: 400 });
+  if (!isStagedVideoUrl(body.url)) {
+    return NextResponse.json({ message: "That upload could not be found. Please try again." }, { status: 400 });
   }
-  const ticket = body.ticket;
-
-  const uploadId = typeof body.uploadId === "string" && /^[A-Za-z0-9_-]{1,64}$/.test(body.uploadId) ? body.uploadId : null;
+  const staged = body.url;
   const contentType = typeof body.contentType === "string" && VIDEO_TYPES.includes(body.contentType) ? body.contentType : null;
   const fileName =
     typeof body.fileName === "string" && body.fileName.trim() ? body.fileName.trim().slice(0, 120) : "video.mp4";
 
   try {
-    if (!uploadId || !contentType) {
+    if (!contentType) {
       return NextResponse.json({ message: "That file is not a video we can use." }, { status: 400 });
     }
-    const asset = await publishUpload(uploadId, fileName, contentType, 50000);
+    const asset = await publishRemoteFile(staged, fileName, contentType, 240000);
     return NextResponse.json(asset);
   } catch (error) {
     LogError("[/api/admin/video]", fileName, error);
@@ -45,6 +43,6 @@ export async function POST(request: NextRequest) {
       { status: 502 }
     );
   } finally {
-    await revokeVideoTicket(ticket).catch((error) => LogError("[/api/admin/video revoke]", error));
+    await del(staged).catch((error) => LogError("[/api/admin/video cleanup]", error));
   }
 }
