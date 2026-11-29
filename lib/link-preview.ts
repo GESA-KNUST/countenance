@@ -1,5 +1,3 @@
-import { isIP } from "node:net";
-
 export interface LinkPreview {
   url: string;
   image: string | null;
@@ -11,13 +9,14 @@ export interface LinkPreview {
 
 const MAX_BYTES = 512 * 1024;
 const PRIVATE_HOST = /^(localhost|.*\.local|.*\.internal)$/i;
+const IP_LITERAL = /^(\d{1,3}(\.\d{1,3}){3}|[0-9a-f:]*:[0-9a-f:.]*)$/i;
 
 function isPublicHttps(raw: string) {
   try {
     const url = new URL(raw);
     if (url.protocol !== "https:" && url.protocol !== "http:") return null;
     const host = url.hostname.replace(/^\[|\]$/g, "");
-    if (PRIVATE_HOST.test(host) || isIP(host)) return null;
+    if (PRIVATE_HOST.test(host) || IP_LITERAL.test(host)) return null;
     return url;
   } catch {
     return null;
