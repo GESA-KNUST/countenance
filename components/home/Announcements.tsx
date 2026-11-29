@@ -17,13 +17,15 @@ const Meta = ({ item }: { item: AnnouncementItem }) => {
     return (
         <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5 text-xs font-semibold">
             {item.category && <span className="uppercase tracking-[0.14em] text-[#B88900]">{item.category}</span>}
-            <span
-                suppressHydrationWarning
-                className={`inline-flex items-center gap-1.5 ${urgent ? 'rounded-full bg-[#FFBE00] px-2 py-0.5 text-[#252638]' : 'text-gray-500'}`}
-            >
-                <Clock className="h-3.5 w-3.5" />
-                {deadlineText(item)}
-            </span>
+            {deadlineText(item) && (
+                <span
+                    suppressHydrationWarning
+                    className={`inline-flex items-center gap-1.5 ${urgent ? 'rounded-full bg-[#FFBE00] px-2 py-0.5 text-[#252638]' : 'text-gray-500'}`}
+                >
+                    <Clock className="h-3.5 w-3.5" />
+                    {deadlineText(item)}
+                </span>
+            )}
         </div>
     );
 };

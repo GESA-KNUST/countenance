@@ -85,7 +85,7 @@ const ShareBar = ({ url, title, text, tone = 'light' }: ShareBarProps) => {
     }`;
 
     return (
-        <div className="flex flex-wrap items-center gap-2">
+        <div className="flex flex-wrap items-center justify-center gap-2">
             {canShare && (
                 <button
                     type="button"
