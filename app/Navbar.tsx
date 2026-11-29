@@ -109,7 +109,7 @@ const Navbar = () => {
               opacity: 0,
             }));
           }}
-          className='flex items-center gap-4 xl:gap-4 lg:gap-2'
+          className='flex items-center gap-1 xl:gap-2'
         >
           {navItems.map((nav, i) => {
             if (nav.sublinks) {
@@ -125,7 +125,7 @@ const Navbar = () => {
                   onClick={() => setOpenSubmenu(isExpanded ? null : nav.name)}
                 >
                   <div
-                    className={`font-semibold cursor-pointer ${isSubActive ? 'bg-primary rounded-full' : ''} md:px-5 md:py-3 py-1.5 flex items-center gap-1 select-none whitespace-nowrap`}
+                    className={`font-semibold cursor-pointer ${isSubActive ? 'bg-primary rounded-full' : ''} lg:px-3 xl:px-4 md:py-3 py-1.5 flex items-center gap-1 select-none whitespace-nowrap`}
                   >
                     {nav.name}
                     <ChevronDown
@@ -171,7 +171,7 @@ const Navbar = () => {
               <Tab setPosition={setPosition} key={i}>
                 <Link
                   href={siteLink(siteBase, nav.link!)}
-                  className={`font-semibold ${isActive ? 'bg-primary rounded-full' : ''} md:px-5 md:py-3 py-1.5 whitespace-nowrap`}
+                  className={`font-semibold ${isActive ? 'bg-primary rounded-full' : ''} lg:px-3 xl:px-4 md:py-3 py-1.5 whitespace-nowrap`}
                 >
                   <span suppressHydrationWarning>{nav.name}</span>
                 </Link>
@@ -182,7 +182,7 @@ const Navbar = () => {
         </ul>
         <a
           href={STORE_URL}
-          className='group inline-flex shrink-0 items-center gap-2 rounded-full bg-[#252638] py-2 pl-2 pr-4 text-xs font-semibold uppercase text-white transition-all hover:-translate-y-0.5 hover:bg-black hover:shadow-lg hover:shadow-[#252638]/20 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary xl:py-2.5 xl:text-base'
+          className='group inline-flex shrink-0 items-center gap-2 rounded-full bg-[#252638] py-2 pl-2 pr-4 text-xs font-semibold uppercase text-white transition-all hover:-translate-y-0.5 hover:bg-black hover:shadow-lg hover:shadow-[#252638]/20 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary xl:py-2.5 xl:text-sm'
         >
           <span className='grid h-7 w-7 place-items-center rounded-full bg-primary text-[#252638] transition-transform group-hover:rotate-[-8deg] xl:h-8 xl:w-8'>
             <ShoppingBag size={16} strokeWidth={2.5} />
@@ -353,7 +353,7 @@ const Tab = ({ children, setPosition, onClick = () => { } }: TabProps) => {
           opacity: 1,
         });
       }}
-      className="relative z-10 block cursor-pointer text-xs uppercase text-black xl:text-base"
+      className="relative z-10 block cursor-pointer text-xs uppercase text-black xl:text-sm"
     >
       {children}
     </li>

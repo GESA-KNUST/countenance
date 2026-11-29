@@ -103,7 +103,7 @@ const EntryList = ({ collection, entries }: EntryListProps) => {
         <div>
             <div className="flex items-center gap-3 mb-5">
                 {showSearch && (
-                    <div className="flex flex-1 items-center gap-2.5 rounded-lg border border-gray-300 bg-white px-3.5 focus-within:border-black">
+                    <div className="flex min-w-0 flex-1 items-center gap-2.5 rounded-lg border border-gray-300 bg-white px-3.5 focus-within:border-black">
                         <input
                             type="search"
                             value={query}

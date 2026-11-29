@@ -2,6 +2,7 @@ import { gql } from "graphql-request";
 import { CONTENTFUL_REVALIDATE_SECONDS, requestTolerant } from "../contentful-client";
 import { LogError } from "../logger";
 import { isShortVideoLink } from "../video-embed";
+import { getLinkPreview, type LinkPreview } from "../link-preview";
 import type { EmbeddedAsset } from "../richTextOptions";
 
 export interface AnnouncementImage {
@@ -24,7 +25,8 @@ export interface AnnouncementItem {
   sys: { id: string; firstPublishedAt?: string | null; publishedAt?: string | null };
   title: string;
   description: string;
-  dueDate: string;
+  dueDate?: string | null;
+  ongoing?: boolean | null;
   actionLink?: string | null;
   slug?: string | null;
   category?: string | null;
@@ -32,6 +34,7 @@ export interface AnnouncementItem {
   coverImage?: AnnouncementImage | null;
   photosCollection?: { items: (AnnouncementImage | null)[] } | null;
   video?: AnnouncementVideoAsset | null;
+  linkPreview?: LinkPreview | null;
   body?: {
     json: unknown;
     links?: { assets?: { block?: EmbeddedAsset[] } };
@@ -46,6 +49,7 @@ const GET_ANNOUNCEMENT_LIST = gql`
         title
         description
         dueDate
+        ongoing
         actionLink
         slug
         category
@@ -86,8 +90,13 @@ function endOfDay(date: string) {
   return Number.isNaN(stamp) ? null : stamp;
 }
 
-export function isLive(item: Pick<AnnouncementItem, "dueDate">, now = Date.now()) {
-  const end = item.dueDate ? endOfDay(item.dueDate) : null;
+export function endsOn(item: Pick<AnnouncementItem, "dueDate" | "ongoing">) {
+  return item.ongoing ? null : item.dueDate || null;
+}
+
+export function isLive(item: Pick<AnnouncementItem, "dueDate" | "ongoing">, now = Date.now()) {
+  const due = endsOn(item);
+  const end = due ? endOfDay(due) : null;
   return end === null || end >= now;
 }
 
@@ -112,11 +121,13 @@ async function expandShortLink(link: string) {
 
 async function withExpandedLinks(items: AnnouncementItem[]) {
   return Promise.all(
-    items.map(async (item) =>
-      item.videoUrl && isShortVideoLink(item.videoUrl)
-        ? { ...item, videoUrl: await expandShortLink(item.videoUrl) }
-        : item
-    )
+    items.map(async (item) => {
+      const [videoUrl, linkPreview] = await Promise.all([
+        item.videoUrl && isShortVideoLink(item.videoUrl) ? expandShortLink(item.videoUrl) : item.videoUrl,
+        item.actionLink ? getLinkPreview(item.actionLink) : null,
+      ]);
+      return { ...item, videoUrl, linkPreview };
+    })
   );
 }
 

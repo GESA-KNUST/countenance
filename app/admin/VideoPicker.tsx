@@ -10,15 +10,8 @@ interface VideoPickerProps {
     onError: (message: string) => void;
 }
 
-interface Ticket {
-    token: string;
-    ticket: string;
-    uploadUrl: string;
-    maxBytes: number;
-    types: string[];
-}
-
 const MB = 1024 * 1024;
+const MAX_BYTES = 300 * MB;
 
 function typeOf(file: File) {
     if (file.type) return file.type;
@@ -29,48 +22,17 @@ function typeOf(file: File) {
     return 'video/mp4';
 }
 
-function sendFile(ticket: Ticket, file: File, onProgress: (fraction: number) => void, holder: { xhr: XMLHttpRequest | null }) {
-    return new Promise<string>((resolve, reject) => {
-        const xhr = new XMLHttpRequest();
-        holder.xhr = xhr;
-        xhr.open('POST', ticket.uploadUrl);
-        xhr.setRequestHeader('Authorization', `Bearer ${ticket.token}`);
-        xhr.setRequestHeader('Content-Type', 'application/octet-stream');
-        xhr.upload.onprogress = (event) => {
-            if (event.lengthComputable) onProgress(event.loaded / event.total);
-        };
-        xhr.onload = () => {
-            holder.xhr = null;
-            if (xhr.status < 200 || xhr.status >= 300) {
-                reject(new Error('The video could not be uploaded. Please try again.'));
-                return;
-            }
-            try {
-                const id = JSON.parse(xhr.responseText)?.sys?.id;
-                if (typeof id === 'string') resolve(id);
-                else reject(new Error('The video could not be uploaded. Please try again.'));
-            } catch {
-                reject(new Error('The video could not be uploaded. Please try again.'));
-            }
-        };
-        xhr.onerror = () => {
-            holder.xhr = null;
-            reject(new Error('The connection dropped while uploading. Please try again.'));
-        };
-        xhr.onabort = () => {
-            holder.xhr = null;
-            reject(new DOMException('Cancelled', 'AbortError'));
-        };
-        xhr.send(file);
-    });
+function stagingName(file: File) {
+    const clean = file.name.replace(/[^a-zA-Z0-9.]+/g, '-').replace(/^-+|-+$/g, '').toLowerCase();
+    return `video-staging/${clean || 'video.mp4'}`;
 }
 
 const VideoPicker = ({ value, url, onChange, onBusy, onError }: VideoPickerProps) => {
     const [progress, setProgress] = useState<number | null>(null);
     const [stage, setStage] = useState<'idle' | 'sending' | 'saving'>('idle');
-    const holder = useRef<{ xhr: XMLHttpRequest | null }>({ xhr: null });
+    const controller = useRef<AbortController | null>(null);
 
-    const cancel = () => holder.current.xhr?.abort();
+    const cancel = () => controller.current?.abort();
 
     const upload = async (file: File | undefined) => {
         if (!file) return;
@@ -81,62 +43,44 @@ const VideoPicker = ({ value, url, onChange, onBusy, onError }: VideoPickerProps
             onError(`"${file.name}" is not a video.`);
             return;
         }
+        if (file.size > MAX_BYTES) {
+            onError(`"${file.name}" is ${Math.round(file.size / MB)} MB. Videos can be up to ${MAX_BYTES / MB} MB, or paste a video link instead.`);
+            return;
+        }
 
-        let ticket: Ticket | null = null;
+        const abort = new AbortController();
+        controller.current = abort;
         try {
             setStage('sending');
             setProgress(0);
-            onBusy('Getting ready to upload the video...');
+            onBusy('Uploading the video...');
 
-            const res = await fetch('/api/admin/video/ticket', { method: 'POST' });
-            const payload = await res.json().catch(() => ({}));
-            if (!res.ok) throw new Error(payload.message ?? 'Video uploads are not available right now.');
-            ticket = payload as Ticket;
-
-            if (!ticket.types.includes(contentType)) {
-                throw new Error('Use an MP4, MOV or WebM video.');
-            }
-            if (file.size > ticket.maxBytes) {
-                throw new Error(
-                    `That video is ${Math.round(file.size / MB)} MB. The limit is ${Math.round(ticket.maxBytes / MB)} MB, so put longer videos on YouTube and paste the link instead.`
-                );
-            }
-
-            const sizeLabel = `${Math.max(1, Math.round(file.size / MB))} MB`;
-            const uploadId = await sendFile(
-                ticket,
-                file,
-                (fraction) => {
-                    setProgress(fraction);
-                    onBusy(`Uploading the video (${sizeLabel})... ${Math.round(fraction * 100)}%`);
-                },
-                holder.current
-            );
+            const { upload: sendToStaging } = await import('@vercel/blob/client');
+            const staged = await sendToStaging(stagingName(file), file, {
+                access: 'public',
+                handleUploadUrl: '/api/admin/video/stage',
+                contentType,
+                multipart: file.size > 20 * MB,
+                abortSignal: abort.signal,
+                onUploadProgress: ({ percentage }) => setProgress(percentage / 100),
+            });
 
             setStage('saving');
             onBusy('Saving the video. Almost there...');
             const saved = await fetch('/api/admin/video', {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({ ticket: ticket.ticket, uploadId, fileName: file.name, contentType }),
+                body: JSON.stringify({ url: staged.url, fileName: file.name, contentType }),
             });
-            ticket = null;
             const asset = await saved.json().catch(() => ({}));
             if (!saved.ok) throw new Error(asset.message ?? 'The video could not be saved.');
 
             onChange(asset.id, asset.url);
         } catch (error) {
-            const cancelled = (error as DOMException)?.name === 'AbortError';
+            const cancelled = abort.signal.aborted || (error as DOMException)?.name === 'AbortError';
             onError(cancelled ? '' : error instanceof Error ? error.message : 'The video could not be uploaded.');
         } finally {
-            if (ticket) {
-                fetch('/api/admin/video/ticket', {
-                    method: 'DELETE',
-                    headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify({ ticket: ticket.ticket }),
-                    keepalive: true,
-                }).catch(() => undefined);
-            }
+            controller.current = null;
             setStage('idle');
             setProgress(null);
             onBusy('');

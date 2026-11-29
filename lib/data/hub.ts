@@ -14,7 +14,8 @@ export interface HubItem {
 export interface Announcement {
   actionLink: string;
   description: string;
-  dueDate: string;
+  dueDate?: string | null;
+  ongoing?: boolean | null;
   title: string;
   _id: string;
   slug?: string | null;
@@ -50,6 +51,7 @@ const GET_ANNOUNCEMENTS = gql`
         actionLink
         description
         dueDate
+        ongoing
         title
         _id
         slug
