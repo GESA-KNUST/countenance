@@ -52,10 +52,14 @@ const AnnouncementsBrowser = ({ live, past }: AnnouncementsBrowserProps) => {
 
             <section aria-labelledby="open-title" className="mt-10">
                 <h2 id="open-title" className="text-center font-header text-xl font-bold text-[#252638] sm:text-2xl">
-                    Open now <span className="font-normal text-gray-400">({shownLive.length})</span>
+                    Happening now <span className="font-normal text-gray-400">({shownLive.length})</span>
                 </h2>
-                {shownLive.length > 0 ? (
-                    <div className="mt-6 grid gap-x-8 gap-y-12 sm:grid-cols-2 lg:grid-cols-3">
+                {shownLive.length === 1 ? (
+                    <div className="mt-6">
+                        <AnnouncementCard item={shownLive[0]} eager featured />
+                    </div>
+                ) : shownLive.length > 0 ? (
+                    <div className={`mt-6 grid gap-x-8 gap-y-12 sm:grid-cols-2 ${shownLive.length === 2 ? '' : 'lg:grid-cols-3'}`}>
                         {shownLive.map((item, index) => (
                             <AnnouncementCard key={item.sys.id} item={item} eager={index < 3} />
                         ))}
