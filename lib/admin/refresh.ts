@@ -1,6 +1,10 @@
 import { revalidatePath, revalidateTag } from "next/cache";
 import { CONTENTFUL_CACHE_TAG } from "../contentful-client";
 
+const PAGES_BY_TYPE: Record<string, string[]> = {
+  announcements: ["/announcements/[slug]"],
+};
+
 const PATHS_BY_TYPE: Record<string, string[]> = {
   blogPost: ["/", "/blog"],
   eventCard: ["/", "/events"],
@@ -29,4 +33,5 @@ export function refreshSite(type?: string, extraPaths: string[] = []) {
   }
 
   for (const path of paths) revalidatePath(path);
+  for (const page of type ? PAGES_BY_TYPE[type] ?? [] : []) revalidatePath(page, "page");
 }

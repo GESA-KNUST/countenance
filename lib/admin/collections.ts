@@ -251,7 +251,7 @@ export const COLLECTIONS: CollectionSpec[] = [
       {
         title: "The basics",
         intro: "This is what shows on the front page, right under the personality of the week.",
-        fields: ["title", "description", "category", "dueDate", "actionLink"],
+        fields: ["title", "description", "category", "ongoing", "dueDate", "actionLink"],
       },
       {
         title: "Pictures and video",
@@ -278,8 +278,9 @@ export const COLLECTIONS: CollectionSpec[] = [
         options: ANNOUNCEMENT_CATEGORIES,
         hint: "Urgent ones get a yellow badge.",
       },
-      { id: "dueDate", label: "Show until", kind: "date", required: true, hint: "It leaves the front page after this day. Its own page stays up and is marked as ended." },
-      { id: "actionLink", label: "Link people should open", kind: "url", hint: "A form, WhatsApp group, shop or website. The button text is picked for you, like \"Join the WhatsApp group\"." },
+      { id: "ongoing", label: "No end date", kind: "boolean", hint: "Tick this to keep it on the front page until you take it down yourself. The date below is then ignored." },
+      { id: "dueDate", label: "Show until", kind: "date", hint: "It leaves the front page after this day and its page is marked as ended. Leave it empty, or tick No end date, to keep it up." },
+      { id: "actionLink", label: "Link people should open", kind: "url", hint: "A form, WhatsApp group, shop or website. The button text is picked for you, like \"Join the WhatsApp group\". If you add no cover photo, the link's own preview picture is used." },
       { id: "coverImage", label: "Cover photo", kind: "image" },
       { id: "videoUrl", label: "Video link", kind: "videoLink", hint: "Paste the link from the app's Share button." },
       { id: "video", label: "Or upload a video", kind: "video", hint: "MP4, MOV or WebM, up to 300 MB. Used instead of the video link if both are filled in." },

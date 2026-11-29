@@ -22,7 +22,7 @@ export async function generateStaticParams() {
 }
 
 function shareImage(item: NonNullable<Awaited<ReturnType<typeof getAnnouncementBySlug>>>) {
-    return item.coverImage?.url ?? photosOf(item)[0]?.url ?? videoOf(item)?.thumbnail ?? null;
+    return item.coverImage?.url ?? photosOf(item)[0]?.url ?? videoOf(item)?.thumbnail ?? item.linkPreview?.image ?? null;
 }
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {

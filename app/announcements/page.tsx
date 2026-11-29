@@ -1,7 +1,7 @@
 import type { Metadata } from 'next';
 import Container from '@/components/custom/Container';
 import AnnouncementsBrowser from '@/components/announcements/AnnouncementsBrowser';
-import { getAnnouncementList, isLive } from '@/lib/data/announcement';
+import { endsOn, getAnnouncementList, isLive, type AnnouncementItem } from '@/lib/data/announcement';
 
 export const metadata: Metadata = {
     title: 'Announcements',
@@ -14,8 +14,13 @@ export const metadata: Metadata = {
     },
 };
 
-function byDeadline(a: { dueDate: string }, b: { dueDate: string }) {
-    return Date.parse(a.dueDate) - Date.parse(b.dueDate);
+function deadline(item: AnnouncementItem) {
+    const due = endsOn(item);
+    return due ? Date.parse(due) : Number.POSITIVE_INFINITY;
+}
+
+function byDeadline(a: AnnouncementItem, b: AnnouncementItem) {
+    return deadline(a) === deadline(b) ? 0 : deadline(a) - deadline(b);
 }
 
 const AnnouncementsPage = async () => {

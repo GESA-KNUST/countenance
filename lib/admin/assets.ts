@@ -44,6 +44,24 @@ export async function publishUpload(
   contentType: string,
   waitMs = 15000
 ): Promise<UploadedAsset> {
+  return publishFile({ uploadFrom: { sys: { type: "Link", linkType: "Upload", id: uploadId } } }, fileName, contentType, waitMs);
+}
+
+export async function publishRemoteFile(
+  url: string,
+  fileName: string,
+  contentType: string,
+  waitMs = 15000
+): Promise<UploadedAsset> {
+  return publishFile({ upload: url }, fileName, contentType, waitMs);
+}
+
+async function publishFile(
+  source: { uploadFrom: unknown } | { upload: string },
+  fileName: string,
+  contentType: string,
+  waitMs: number
+): Promise<UploadedAsset> {
   const id = assetIdFor(fileName);
 
   const draft = await cma(`/assets/${id}`, {
@@ -56,7 +74,7 @@ export async function publishUpload(
           [LOCALE]: {
             fileName,
             contentType,
-            uploadFrom: { sys: { type: "Link", linkType: "Upload", id: uploadId } },
+            ...source,
           },
         },
       },
