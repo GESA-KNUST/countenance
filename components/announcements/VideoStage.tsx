@@ -78,25 +78,7 @@ const VideoStage = ({ video, title, poster }: VideoStageProps) => {
         </div>
     );
 
-    return (
-        <figure>
-            {frame}
-            {video.provider !== 'file' && (
-                <figcaption className={`mx-auto mt-3 flex items-center justify-between gap-3 text-sm text-gray-500 ${tall ? 'max-w-[400px]' : ''}`}>
-                    <span>Video on {video.label}</span>
-                    <a
-                        href={video.source}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="inline-flex items-center gap-1.5 font-medium text-[#252638] underline decoration-[#FFBE00] decoration-2 underline-offset-4 hover:text-black"
-                    >
-                        Open on {video.label}
-                        <ExternalLink className="h-3.5 w-3.5" />
-                    </a>
-                </figcaption>
-            )}
-        </figure>
-    );
+    return frame;
 };
 
 export default VideoStage;
