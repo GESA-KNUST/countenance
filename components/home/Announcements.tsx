@@ -47,13 +47,6 @@ const Announcements = ({ items }: { items: AnnouncementItem[] }) => {
                     variants={{ hidden: {}, visible: { transition: { staggerChildren: 0.12 } } }}
                 >
                     <motion.div variants={rise} className="mx-auto flex max-w-2xl flex-col items-center gap-4 text-center">
-                        <span className="inline-flex items-center gap-2 rounded-full bg-primary/10 px-4 py-2 text-sm font-bold uppercase tracking-wider text-[#B88900]">
-                            <span className="relative flex h-2 w-2">
-                                <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-primary opacity-70 motion-reduce:animate-none" />
-                                <span className="relative inline-flex h-2 w-2 rounded-full bg-primary" />
-                            </span>
-                            {items.length} happening now
-                        </span>
                         <h2 id="announcements-title" className="font-header text-3xl font-bold text-gray-900 sm:text-4xl md:text-5xl">
                             Announcements
                         </h2>
